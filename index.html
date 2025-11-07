@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch Reward Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Scratch Card Container */
+        .scratch-card-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            aspect-ratio: 1/1;
+        }
+
+        /* Reward Card (Bottom Layer) */
+        .reward-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 25px 20px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .trophy-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .trophy-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #4285f4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .trophy-icon {
+            font-size: 40px;
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffd700;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        .confetti-1 {
+            top: 10px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background-color: #ff9800;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        .confetti-2 {
+            top: 20px;
+            right: 15px;
+            width: 6px;
+            height: 6px;
+            background-color: #4caf50;
+            animation: float 2.5s infinite ease-in-out;
+        }
+
+        .confetti-3 {
+            bottom: 15px;
+            left: 20px;
+            width: 7px;
+            height: 7px;
+            background-color: #f44336;
+            animation: float 3.5s infinite ease-in-out;
+        }
+
+        .confetti-4 {
+            bottom: 10px;
+            right: 20px;
+            width: 9px;
+            height: 9px;
+            background-color: #2196f3;
+            animation: float 2.8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(10deg);
+            }
+        }
+
+        .win-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .amount-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .currency-symbol {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-right: 5px;
+        }
+
+        .amount {
+            font-size: 40px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .bottom-bar {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .excellent-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .date-text {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        /* Scratch Layer (Top Layer) */
+        .scratch-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            z-index: 2;
+            display: block;
+            opacity: 1;
+        }
+
+        #scratchCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .scratch-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: particle-fall 0.8s ease-out forwards;
+        }
+
+        @keyframes particle-fall {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(30px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .btn {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(66, 133, 244, 0.3);
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #3367d6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(66, 133, 244, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4285f4, #34a853);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .heart {
+            color: #e74c3c;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .container {
+                max-width: 320px;
+            }
+            
+            .win-text {
+                font-size: 20px;
+            }
+            
+            .currency-symbol {
+                font-size: 28px;
+            }
+            
+            .amount {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Scratch Reward Card</h1>
+        
+        <p class="instructions">Scratch the card to reveal your prize!</p>
+        
+        <div class="scratch-card-container">
+            <!-- Reward Card (Bottom Layer) -->
+            <div class="reward-card">
+                <div class="trophy-container">
+                    <div class="trophy-circle">
+                        <div class="trophy-icon">🏆</div>
+                    </div>
+                    <div class="confetti confetti-1"></div>
+                    <div class="confetti confetti-2"></div>
+                    <div class="confetti confetti-3"></div>
+                    <div class="confetti confetti-4"></div>
+                </div>
+                
+                <div class="win-text">You've won</div>
+                
+                <div class="amount-container">
+                    <div class="currency-symbol">₹</div>
+                    <div class="amount" id="amount">15</div>
+                </div>
+                
+                <div class="bottom-bar">
+                    <div class="excellent-text">Excellent!</div>
+                    <div class="date-text">Paid on 7 March</div>
+                </div>
+            </div>
+            
+            <!-- Scratch Layer (Top Layer) -->
+            <div class="scratch-layer" id="scratchLayer">
+                <canvas id="scratchCanvas"></canvas>
+                <div class="scratch-particles" id="scratchParticles"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="resetBtn">New Card</button>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">0% scratched</div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Made with <span class="heart">❤️</span> by Sauravhhh
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            const resetBtn = document.getElementById('resetBtn');
+            const amountElement = document.getElementById('amount');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const scratchParticles = document.getElementById('scratchParticles');
+            const scratchLayer = document.getElementById('scratchLayer');
+            
+            let isScratching = false;
+            let scratchedPixels = 0;
+            const threshold = 0.7; // 70% to reveal
+            
+            // Set canvas size
+            function resizeCanvas() {
+                const container = document.querySelector('.scratch-card-container');
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+                initScratchCard();
+            }
+            
+            // Initialize scratch card
+            function initScratchCard() {
+                // Reset progress
+                scratchedPixels = 0;
+                progressBar.style.width = '0%';
+                progressText.textContent = '0% scratched';
+                
+                // Make sure the scratch layer is visible and fully opaque
+                scratchLayer.style.display = 'block';
+                scratchLayer.style.opacity = '1';
+                
+                // Clear the canvas completely
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Reset composite operation
+                ctx.globalCompositeOperation = 'source-over';
+                
+                // Create scratch surface with blue color
+                ctx.fillStyle = '#4285f4'; // Blue color
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Add texture to make it look more realistic
+                ctx.fillStyle = '#3367d6'; // Slightly darker blue
+                for (let i = 0; i < 200; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const radius = Math.random() * 2 + 0.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Add some shine effect
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                for (let i = 0; i < 50; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const radius = Math.random() * 1 + 0.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Add trophy icon in the center
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 60px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🏆', canvas.width / 2, canvas.height / 2);
+                
+                // Add "SCRATCH HERE" text
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('SCRATCH HERE', canvas.width / 2, canvas.height / 2 + 60);
+                
+                // Generate new random prize amount
+                generateNewPrize();
+            }
+            
+            // Generate new random prize amount
+            function generateNewPrize() {
+                // Generate random amount between 1 and 100
+                const randomAmount = Math.floor(Math.random() * 100) + 1;
+                
+                // Update prize amount
+                amountElement.textContent = randomAmount;
+            }
+            
+            // Create scratch particles
+            function createParticles(x, y) {
+                for (let i = 0; i < 8; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    // Random position around the scratch point
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 20 + 5;
+                    const offsetX = Math.cos(angle) * distance;
+                    const offsetY = Math.sin(angle) * distance;
+                    
+                    particle.style.left = `${x + offsetX}px`;
+                    particle.style.top = `${y + offsetY}px`;
+                    
+                    // Random size
+                    const size = Math.random() * 8 + 4;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    // Random blue shade
+                    const blues = ['#4285f4', '#3367d6', '#5d8aa8', '#1e4a6d', '#2a628f'];
+                    particle.style.backgroundColor = blues[Math.floor(Math.random() * blues.length)];
+                    
+                    scratchParticles.appendChild(particle);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 800);
+                }
+            }
+            
+            // Scratch function
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Create scratch particles
+                createParticles(x, y);
+                
+                // Update progress
+                updateProgress();
+            }
+            
+            // Calculate scratched percentage
+            function updateProgress() {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const pixels = imageData.data;
+                let transparent = 0;
+                
+                for (let i = 3; i < pixels.length; i += 4) {
+                    if (pixels[i] < 128) {
+                        transparent++;
+                    }
+                }
+                
+                const percentage = transparent / (pixels.length / 4);
+                progressBar.style.width = `${percentage * 100}%`;
+                progressText.textContent = `${Math.round(percentage * 100)}% scratched`;
+                
+                if (percentage >= threshold && scratchedPixels < threshold) {
+                    scratchedPixels = percentage;
+                    revealPrize();
+                }
+            }
+            
+            // Reveal prize
+            function revealPrize() {
+                scratchLayer.style.opacity = '0';
+                
+                setTimeout(() => {
+                    scratchLayer.style.display = 'none';
+                }, 300);
+            }
+            
+            // Event listeners for mouse
+            canvas.addEventListener('mousedown', (e) => {
+                isScratching = true;
+                const rect = canvas.getBoundingClientRect();
+                scratch(e.clientX - rect.left, e.clientY - rect.top);
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (isScratching) {
+                    const rect = canvas.getBoundingClientRect();
+                    scratch(e.clientX - rect.left, e.clientY - rect.top);
+                }
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                isScratching = false;
+            });
+            
+            // Event listeners for touch
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isScratching = true;
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (isScratching) {
+                    const rect = canvas.getBoundingClientRect();
+                    const touch = e.touches[0];
+                    scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+                }
+            });
+            
+            canvas.addEventListener('touchend', () => {
+                isScratching = false;
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                // Clear any existing particles
+                scratchParticles.innerHTML = '';
+                
+                // Reset the scratch card
+                initScratchCard();
+            });
+            
+            // Initialize
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+        });
+    </script>
+</body>
+</html>
